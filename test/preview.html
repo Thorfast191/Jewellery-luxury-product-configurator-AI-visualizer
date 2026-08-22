@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Facet Configurator — Preview Harness</title>
+<style>
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 900px; margin: 3rem auto; padding: 0 1.5rem; color: #1a1a1a; }
+  h1 { font-size: 1.4rem; font-weight: 500; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .button { font: inherit; padding: 1.2rem 2rem; border: 1px solid #1a1a1a; background: #1a1a1a; color: #fff; cursor: pointer; }
+  .button--secondary { background: #fff; color: #1a1a1a; }
+  .button--primary { background: #1a1a1a; color: #fff; }
+</style>
+</head>
+<body>
+<h1>Facet Configurator — local preview harness (not shipped in the extension)</h1>
+<p>Serves the real files from <code>extensions/facet-configurator/assets/</code>. Backend for "Try it on" expected at <code>http://localhost:8787</code> (run <code>npm run server</code> with <code>FACET_SKIP_SIGNATURE_VERIFICATION=1</code>).</p>
+
+<div
+  class="facet-configurator"
+  id="facet-configurator-preview"
+  data-facet-configurator
+  data-product-id="999"
+  data-cart-add-url="/cart/add"
+  data-enquire-url="mailto:atelier@example.com?subject=Bespoke%20enquiry"
+>
+  <script type="application/json" data-facet-config>
+  {
+    "version": 1,
+    "enabled": true,
+    "base_price": 189000,
+    "currency": "USD",
+    "options": [
+      {
+        "key": "metal", "label": "Metal", "input": "swatch",
+        "values": [
+          { "value": "white_gold", "label": "White Gold", "swatch": "#E8E7E3", "price_modifier": 0, "default": true },
+          { "value": "yellow_gold", "label": "Yellow Gold", "swatch": "#D4AF6A", "price_modifier": 0 },
+          { "value": "rose_gold", "label": "Rose Gold", "swatch": "#E6B8A2", "price_modifier": 0 },
+          { "value": "platinum", "label": "Platinum", "swatch": "#DADADA", "price_modifier": 25000 }
+        ]
+      },
+      {
+        "key": "carat", "label": "Carat", "input": "button-group",
+        "values": [
+          { "value": "0.5", "label": "0.50 ct", "price_modifier": 0, "default": true },
+          { "value": "0.75", "label": "0.75 ct", "price_modifier": 45000 },
+          { "value": "1.0", "label": "1.00 ct", "price_modifier": 95000 }
+        ]
+      },
+      {
+        "key": "cut", "label": "Cut", "input": "select",
+        "values": [
+          { "value": "round", "label": "Round Brilliant", "price_modifier": 0, "default": true },
+          { "value": "oval", "label": "Oval", "price_modifier": 8000 }
+        ]
+      }
+    ],
+    "combinations": [
+      { "match": { "metal": "white_gold", "carat": "0.5", "cut": "round" }, "image": "/test/fixtures/wg-050-round.svg", "variant_id": 44010000000001, "sku_suffix": "WG-050-RD", "available": true },
+      { "match": { "metal": "white_gold", "carat": "0.75", "cut": "round" }, "image": "/test/fixtures/wg-075-round.svg", "variant_id": 44010000000002, "sku_suffix": "WG-075-RD", "available": true },
+      { "match": { "metal": "white_gold", "carat": "1.0", "cut": "round" }, "image": "/test/fixtures/wg-100-round.svg", "variant_id": 44010000000003, "sku_suffix": "WG-100-RD", "available": true },
+      { "match": { "metal": "yellow_gold", "carat": "0.5", "cut": "round" }, "image": "/test/fixtures/yg-050-round.svg", "variant_id": 44010000000004, "sku_suffix": "YG-050-RD", "available": true },
+      { "match": { "metal": "yellow_gold", "carat": "0.5", "cut": "oval" }, "image": "/test/fixtures/yg-050-oval.svg", "variant_id": 44010000000005, "sku_suffix": "YG-050-OV", "available": true },
+      { "match": { "metal": "rose_gold", "carat": "0.5", "cut": "round" }, "image": "/test/fixtures/rg-050-round.svg", "variant_id": 44010000000006, "sku_suffix": "RG-050-RD", "available": true },
+      { "match": { "metal": "platinum", "carat": "1.0", "cut": "round" }, "image": "/test/fixtures/pt-100-round.svg", "price_override": 279000, "variant_id": 44010000000007, "sku_suffix": "PT-100-RD", "available": true },
+      { "match": { "metal": "platinum", "carat": "0.75", "cut": "oval" }, "image": "/test/fixtures/pt-075-oval.svg", "sku_suffix": "PT-075-OV", "available": false }
+    ],
+    "enquire_url": "mailto:atelier@example.com?subject=Bespoke%20enquiry",
+    "fallback": {
+      "strategy": "closest_match",
+      "priority": ["carat", "metal", "cut"],
+      "note": "Shown in a similar setting — final piece may vary slightly."
+    }
+  }
+  </script>
+
+  <script type="application/json" data-facet-tryon-config>
+  {
+    "enabled": true,
+    "photo_type": "hand",
+    "anchor_hint": "ring finger, palm facing camera",
+    "compositing_endpoint": "http://localhost:8787/tryon"
+  }
+  </script>
+
+  <div class="facet-configurator__media">
+    <img class="facet-configurator__image" data-facet-image src="/test/fixtures/wg-050-round.svg" data-current-src="/test/fixtures/wg-050-round.svg" alt="Solitaire Ring" width="800" height="800">
+    <p class="facet-configurator__fallback-note" data-facet-fallback-note hidden></p>
+  </div>
+
+  <div class="facet-configurator__panel">
+    <div class="facet-configurator__options" data-facet-options></div>
+
+    <div class="facet-configurator__price" data-facet-price aria-live="polite"></div>
+
+    <form class="facet-configurator__cart-form" data-facet-cart-form action="/cart/add" method="post">
+      <input type="hidden" name="id" data-facet-variant-id value="">
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit" class="facet-configurator__add-to-cart button" data-facet-add-to-cart disabled>Add to cart</button>
+      <div class="facet-configurator__cart-status" data-facet-cart-status aria-live="polite"></div>
+    </form>
+
+    <a class="facet-configurator__enquire-link" data-facet-enquire-link href="mailto:atelier@example.com" hidden>
+      This exact combination is made to order — enquire with our atelier
+    </a>
+
+    <button type="button" class="facet-configurator__tryon-button button button--secondary" data-facet-tryon-trigger>
+      Try it on
+    </button>
+  </div>
+</div>
+
+<link rel="stylesheet" href="/extensions/facet-configurator/assets/configurator.css">
+<script src="/extensions/facet-configurator/assets/configurator.js" defer></script>
+<script src="/extensions/facet-configurator/assets/tryon.js" defer></script>
+</body>
+</html>

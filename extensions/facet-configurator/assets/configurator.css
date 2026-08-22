@@ -1,0 +1,244 @@
+/* Facet Configurator — inherits Dawn's CSS custom properties where present,
+   with sane fallbacks so the block still looks intentional on a theme that
+   doesn't define them. */
+
+.facet-configurator {
+  display: grid;
+  gap: 2.4rem;
+}
+
+@media screen and (min-width: 750px) {
+  .facet-configurator {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: start;
+  }
+}
+
+.facet-configurator__media {
+  position: relative;
+}
+
+.facet-configurator__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: var(--color-background, #f4f2ee);
+  /* A brief cross-fade communicates "recalculating," not "reloading" —
+     important so metal/carat swaps read as deliberate, not glitchy. */
+  transition: opacity 150ms ease;
+}
+
+.facet-configurator__fallback-note {
+  margin: 1rem 0 0;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  color: var(--color-foreground, #3a3a3a);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.facet-configurator__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+
+.facet-configurator__options {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.facet-configurator__option-label {
+  display: block;
+  margin-bottom: 0.8rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-foreground, #3a3a3a);
+  opacity: 0.75;
+}
+
+.facet-configurator__value-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.facet-configurator__value {
+  border: 1px solid var(--color-border, #d8d3ca);
+  background: var(--color-background, #fff);
+  color: var(--color-foreground, #1a1a1a);
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.facet-configurator__value--swatch {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background: var(--facet-swatch-color, #ccc);
+  padding: 0;
+}
+
+.facet-configurator__value--button-group {
+  padding: 0.9rem 1.6rem;
+  border-radius: 999px;
+  font-size: 1.3rem;
+}
+
+.facet-configurator__value[aria-pressed='true'] {
+  border-color: var(--color-foreground, #1a1a1a);
+  box-shadow: 0 0 0 1px var(--color-foreground, #1a1a1a);
+}
+
+.facet-configurator__value:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.facet-configurator__option--select select {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.facet-configurator__price {
+  font-size: 2rem;
+  letter-spacing: 0.02em;
+}
+
+.facet-configurator__cart-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.facet-configurator__add-to-cart {
+  align-self: stretch;
+}
+
+.facet-configurator__add-to-cart:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.facet-configurator__cart-status {
+  font-size: 1.3rem;
+  min-height: 1.6rem;
+}
+
+.facet-configurator__enquire-link {
+  font-size: 1.4rem;
+  text-decoration: underline;
+  color: var(--color-foreground, #1a1a1a);
+}
+
+.facet-configurator__tryon-button {
+  align-self: flex-start;
+}
+
+.facet-configurator__tryon-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 18, 16, 0.55);
+  padding: 2rem;
+}
+
+.facet-configurator__tryon-dialog {
+  background: var(--color-background, #fff);
+  color: var(--color-foreground, #1a1a1a);
+  max-width: 48rem;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 3.2rem;
+  position: relative;
+  border-radius: 4px;
+}
+
+.facet-configurator__tryon-close {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  background: none;
+  border: none;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+}
+
+.facet-configurator__tryon-title {
+  font-size: 1.8rem;
+  margin: 0 0 0.8rem;
+}
+
+.facet-configurator__tryon-hint {
+  font-size: 1.3rem;
+  opacity: 0.7;
+  margin: 0 0 2rem;
+}
+
+.facet-configurator__tryon-dropzone {
+  border: 1px dashed var(--color-border, #d8d3ca);
+  border-radius: 4px;
+  padding: 3.2rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  font-size: 1.4rem;
+}
+
+.facet-configurator__tryon-preview {
+  display: block;
+  width: 100%;
+  max-height: 32rem;
+  object-fit: contain;
+  margin: 2rem 0;
+  border-radius: 4px;
+}
+
+.facet-configurator__tryon-actions {
+  display: flex;
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+
+.facet-configurator__tryon-disclosure {
+  font-size: 1.2rem;
+  opacity: 0.6;
+  margin-top: 1.6rem;
+  font-style: italic;
+}
+
+.facet-configurator__tryon-error {
+  color: #b3261e;
+  font-size: 1.3rem;
+  margin-top: 1.2rem;
+}
+
+.facet-configurator__tryon-spinner {
+  display: inline-block;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: facet-spin 0.6s linear infinite;
+  margin-right: 0.8rem;
+  vertical-align: middle;
+}
+
+@keyframes facet-spin {
+  to { transform: rotate(360deg); }
+}
+
+.facet-configurator__noscript {
+  font-size: 1.3rem;
+  opacity: 0.7;
+}

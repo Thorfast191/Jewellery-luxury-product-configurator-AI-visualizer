@@ -1,0 +1,128 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "facet.configurator",
+  "title": "Facet Configurator — product.metafields.facet.configurator (type: json)",
+  "description": "Deterministic option -> image/price mapping for one product. No AI, no network calls at render time; the whole document is inlined into the page so the configurator works offline from the theme's perspective.",
+  "type": "object",
+  "required": ["version", "enabled", "base_price", "currency", "options", "combinations"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema version. Bump only on breaking structural changes so old + new configs can be told apart during migration."
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "Master switch for Module 1 on this product. If false, the section falls back to Dawn's stock variant picker/gallery."
+    },
+    "base_price": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Price in the smallest currency unit (cents) for the default combination (first value of every option), before modifiers."
+    },
+    "currency": {
+      "type": "string",
+      "description": "ISO 4217 code, e.g. 'USD'. Informational only — actual charge uses the shop's currency; kept here so the JS price preview can format correctly without a Liquid round-trip."
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One entry per picker, in display order. This is the source of truth for what pickers render — NOT Shopify's native product options — so metal/carat/cut can change without touching variants.",
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "input", "values"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Stable identifier used in `combinations[].match` and in the price formula. Never rename once a product has combinations saved against it."
+          },
+          "label": { "type": "string", "description": "Customer-facing label, e.g. 'Metal'." },
+          "input": {
+            "type": "string",
+            "enum": ["swatch", "select", "button-group"],
+            "description": "Rendering hint. 'swatch' shows the hex/image chip, 'select' is a dropdown, 'button-group' is pill buttons (used for carat/cut)."
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["value", "label", "price_modifier"],
+              "properties": {
+                "value": { "type": "string", "description": "Stable option value id, e.g. 'yellow_gold', '0.75', 'oval'." },
+                "label": { "type": "string", "description": "Customer-facing label, e.g. 'Yellow Gold', '0.75 ct', 'Oval'." },
+                "swatch": { "type": "string", "description": "Hex color, only used when the option's input is 'swatch'." },
+                "price_modifier": {
+                  "type": "integer",
+                  "description": "Additive delta in cents applied to base_price when this value is selected. Additive-per-value (not per-full-combination) so adding a new carat weight doesn't require re-entering price for every metal x cut it now crosses."
+                },
+                "default": { "type": "boolean", "description": "Marks the pre-selected value on page load. Exactly one per option should be true; first value wins if none marked." }
+              }
+            }
+          }
+        }
+      }
+    },
+    "combinations": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Media (and, rarely, price overrides) for specific option combinations. Does NOT need to be exhaustive — see `fallback` for what happens when a combination is missing.",
+      "items": {
+        "type": "object",
+        "required": ["match", "image", "available"],
+        "properties": {
+          "match": {
+            "type": "object",
+            "description": "Map of option key -> value that this entry applies to. Must reference keys/values declared in `options` above.",
+            "additionalProperties": { "type": "string" }
+          },
+          "image": {
+            "type": "string",
+            "format": "uri",
+            "description": "Full Shopify CDN URL of the flattened, pre-rendered product shot for this exact combination. Preferred approach for the zero-glitch requirement: one finished asset per combination, no client-side compositing."
+          },
+          "image_layers": {
+            "type": "object",
+            "description": "Optional alternative to `image` for lines using base+overlay masking instead of fully separate renders. When present, `image` is still required as the flattened fallback (e.g. for social/share previews and browsers with JS disabled).",
+            "properties": {
+              "base": { "type": "string", "format": "uri" },
+              "metal_overlay": { "type": "string", "format": "uri" },
+              "diamond_asset": { "type": "string", "format": "uri" }
+            }
+          },
+          "price_override": {
+            "type": "integer",
+            "description": "Optional absolute price in cents for this exact combination, for the rare case where additive modifiers don't hold (e.g. a platinum+1.0ct combo priced below the naive sum). Display only — see `variant_id` for the price actually charged."
+          },
+          "variant_id": {
+            "type": "integer",
+            "description": "Numeric id of a real Shopify ProductVariant, used as-is in the /cart/add request. This is the SOURCE OF TRUTH for price and inventory at checkout — base_price/price_modifier/price_override in this document are only an optimistic client-side preview and must be kept in sync with this variant's actual admin price by whatever process authors this metafield. A combination with `available: true` but no `variant_id` is shown but not purchasable (see `sku_suffix`/enquire flow) — this lets media go live before a variant is provisioned, without ever risking a checkout price that doesn't match what Shopify actually charges."
+          },
+          "sku_suffix": { "type": "string", "description": "Appended to the product's base SKU for order/line-item attribution, e.g. 'YG-050-RD'." },
+          "available": {
+            "type": "boolean",
+            "description": "False = combination is a known/valid option but temporarily unavailable (e.g. out of stock diamond). The picker keeps it selectable-but-disabled rather than hiding it, so customers understand why."
+          }
+        }
+      }
+    },
+    "enquire_url": {
+      "type": "string",
+      "description": "Contact/enquiry link (e.g. mailto: or a bespoke-orders page) shown in place of Add to Cart when the selected combination has no `variant_id` yet. Optional — a generic 'Contact us' mailto is used if omitted."
+    },
+    "fallback": {
+      "type": "object",
+      "description": "Behavior when the customer's selected combination has no exact entry in `combinations`. Required by the zero-mismatch constraint: never show a broken image, always disclose when a shown image isn't the exact combination.",
+      "properties": {
+        "strategy": { "type": "string", "enum": ["closest_match", "hide_image"], "default": "closest_match" },
+        "priority": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Option keys in the order they matter for 'closest match' scoring, most important first. E.g. ['carat','metal','cut'] means a carat-accurate mismatch is preferred over a metal-accurate one."
+        },
+        "note": { "type": "string", "description": "Disclosure text shown under the image when a fallback match is used, e.g. 'Shown in a similar setting — final piece may vary slightly.'" }
+      }
+    }
+  }
+}

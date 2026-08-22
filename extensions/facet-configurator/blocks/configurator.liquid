@@ -1,0 +1,175 @@
+{%- comment -%}
+  Facet Configurator — app block for Dawn's main-product section.
+  Renders nothing (falls through to Dawn's native variant picker/gallery) when
+  product.metafields.facet.configurator is absent or enabled = false, so a
+  product with no config never shows a broken UI.
+{%- endcomment -%}
+
+{%- assign facet_config = product.metafields.facet.configurator.value -%}
+
+{%- if facet_config and facet_config.enabled -%}
+  {%- assign facet_tryon = product.metafields.facet.tryon.value -%}
+  {%- assign block_id = block.id | replace: '_', '' | downcase -%}
+
+  {%- comment -%}
+    Resolve the same "default" combination that configurator.js will compute
+    on load (first value flagged default: true per option, else each
+    option's first value) — NOT combinations.first, which has no guaranteed
+    relationship to the default option values. Rendering anything else here
+    risks an initial flash of the wrong image before JS settles, which is
+    exactly what the zero-glitch requirement forbids.
+  {%- endcomment -%}
+  {%- assign default_combo = nil -%}
+  {%- for combo in facet_config.combinations -%}
+    {%- assign is_default_combo = true -%}
+    {%- for opt in facet_config.options -%}
+      {%- assign opt_default_value = opt.values.first.value -%}
+      {%- for val in opt.values -%}
+        {%- if val.default -%}
+          {%- assign opt_default_value = val.value -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if combo.match[opt.key] != opt_default_value -%}
+        {%- assign is_default_combo = false -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if is_default_combo and default_combo == nil -%}
+      {%- assign default_combo = combo -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- comment -%}
+    Same reasoning for price: show the price JS will compute for the default
+    selection, not a flat base_price that ignores default modifiers.
+  {%- endcomment -%}
+  {%- if default_combo.price_override -%}
+    {%- assign default_price = default_combo.price_override -%}
+  {%- else -%}
+    {%- assign default_price = facet_config.base_price | default: 0 -%}
+    {%- for opt in facet_config.options -%}
+      {%- assign opt_default_value = opt.values.first.value -%}
+      {%- for val in opt.values -%}
+        {%- if val.default -%}
+          {%- assign opt_default_value = val.value -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- for val in opt.values -%}
+        {%- if val.value == opt_default_value -%}
+          {%- assign default_price = default_price | plus: val.price_modifier -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endif -%}
+
+  {%- comment -%} Mirrors configurator.js's purchasable/awaitingVariant logic, so SSR and JS agree before JS has run. {%- endcomment -%}
+  {%- assign default_purchasable = false -%}
+  {%- assign default_awaiting_variant = false -%}
+  {%- if default_combo -%}
+    {%- if default_combo.available != false and default_combo.variant_id != blank -%}
+      {%- assign default_purchasable = true -%}
+    {%- elsif default_combo.available != false and default_combo.variant_id == blank -%}
+      {%- assign default_awaiting_variant = true -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  <div
+    class="facet-configurator"
+    id="facet-configurator-{{ block_id }}"
+    data-facet-configurator
+    data-product-id="{{ product.id }}"
+    data-cart-add-url="{{ routes.cart_add_url }}"
+    data-enquire-url="{{ facet_config.enquire_url | default: 'mailto:concierge@example.com?subject=Bespoke%20enquiry' | escape }}"
+    {{ block.shopify_attributes }}
+  >
+    <script type="application/json" data-facet-config>
+      {{ facet_config | json }}
+    </script>
+    {%- if facet_tryon -%}
+      <script type="application/json" data-facet-tryon-config>
+        {{ facet_tryon | json }}
+      </script>
+    {%- endif -%}
+
+    <div class="facet-configurator__media">
+      <img
+        class="facet-configurator__image"
+        data-facet-image
+        {%- if default_combo.image %}
+        src="{{ default_combo.image }}"
+        data-current-src="{{ default_combo.image }}"
+        {%- else %}
+        src="{{ product.featured_image | image_url: width: 1200 }}"
+        {%- endif %}
+        alt="{{ product.title | escape }}"
+        width="1200"
+        height="1200"
+        loading="eager"
+        fetchpriority="high"
+      >
+      <p class="facet-configurator__fallback-note" data-facet-fallback-note hidden></p>
+    </div>
+
+    <div class="facet-configurator__panel">
+      <div class="facet-configurator__options" data-facet-options>
+        {%- comment -%} Populated by configurator.js from data-facet-config; this noscript fallback keeps the page usable with JS disabled. {%- endcomment -%}
+        <noscript>
+          <p class="facet-configurator__noscript">
+            {{ 'facet.configurator.noscript' | t | default: 'Enable JavaScript to customize metal, carat, and cut.' }}
+          </p>
+        </noscript>
+      </div>
+
+      <div class="facet-configurator__price" data-facet-price aria-live="polite">
+        {{ default_price | money }}
+      </div>
+
+      <form class="facet-configurator__cart-form" data-facet-cart-form action="{{ routes.cart_add_url }}" method="post">
+        <input type="hidden" name="id" data-facet-variant-id value="{% if default_purchasable %}{{ default_combo.variant_id }}{% endif %}">
+        <input type="hidden" name="quantity" value="1">
+        <button
+          type="submit"
+          class="facet-configurator__add-to-cart button"
+          data-facet-add-to-cart
+          {% unless default_purchasable %}disabled{% endunless %}
+          {% if default_awaiting_variant %}hidden{% endif %}
+        >
+          {{ 'facet.configurator.add_to_cart' | t | default: 'Add to cart' }}
+        </button>
+        <div class="facet-configurator__cart-status" data-facet-cart-status aria-live="polite"></div>
+      </form>
+
+      <a
+        class="facet-configurator__enquire-link"
+        data-facet-enquire-link
+        href="{{ facet_config.enquire_url | default: 'mailto:concierge@example.com?subject=Bespoke%20enquiry' }}"
+        {% unless default_awaiting_variant %}hidden{% endunless %}
+      >
+        {{ 'facet.configurator.enquire' | t | default: 'This exact combination is made to order — enquire with our atelier' }}
+      </a>
+
+      {%- if facet_tryon and facet_tryon.enabled -%}
+        <button
+          type="button"
+          class="facet-configurator__tryon-button button button--secondary"
+          data-facet-tryon-trigger
+        >
+          {{ 'facet.tryon.button' | t | default: 'Try it on' }}
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {{ 'configurator.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'configurator.js' | asset_url }}" defer></script>
+  {%- if facet_tryon and facet_tryon.enabled -%}
+    <script src="{{ 'tryon.js' | asset_url }}" defer></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Facet Configurator",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}

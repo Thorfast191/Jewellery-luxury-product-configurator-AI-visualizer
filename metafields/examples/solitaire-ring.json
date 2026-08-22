@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "enabled": true,
+  "base_price": 189000,
+  "currency": "USD",
+  "options": [
+    {
+      "key": "metal",
+      "label": "Metal",
+      "input": "swatch",
+      "values": [
+        { "value": "white_gold", "label": "White Gold", "swatch": "#E8E7E3", "price_modifier": 0, "default": true },
+        { "value": "yellow_gold", "label": "Yellow Gold", "swatch": "#D4AF6A", "price_modifier": 0 },
+        { "value": "rose_gold", "label": "Rose Gold", "swatch": "#E6B8A2", "price_modifier": 0 },
+        { "value": "platinum", "label": "Platinum", "swatch": "#DADADA", "price_modifier": 25000 }
+      ]
+    },
+    {
+      "key": "carat",
+      "label": "Carat",
+      "input": "button-group",
+      "values": [
+        { "value": "0.5", "label": "0.50 ct", "price_modifier": 0, "default": true },
+        { "value": "0.75", "label": "0.75 ct", "price_modifier": 45000 },
+        { "value": "1.0", "label": "1.00 ct", "price_modifier": 95000 }
+      ]
+    },
+    {
+      "key": "cut",
+      "label": "Cut",
+      "input": "select",
+      "values": [
+        { "value": "round", "label": "Round Brilliant", "price_modifier": 0, "default": true },
+        { "value": "oval", "label": "Oval", "price_modifier": 8000 }
+      ]
+    }
+  ],
+  "combinations": [
+    { "match": { "metal": "white_gold", "carat": "0.5", "cut": "round" }, "image": "https://cdn.shopify.com/s/files/1/0000/0001/files/solitaire-wg-050-round.jpg", "variant_id": 44010000000001, "sku_suffix": "WG-050-RD", "available": true },
+    { "match": { "metal": "white_gold", "carat": "0.75", "cut": "round" }, "image": "https://cdn.shopify.com/s/files/1/0000/0001/files/solitaire-wg-075-round.jpg", "variant_id": 44010000000002, "sku_suffix": "WG-075-RD", "available": true },
+    { "match": { "metal": "white_gold", "carat": "1.0", "cut": "round" }, "image": "https://cdn.shopify.com/s/files/1/0000/0001/files/solitaire-wg-100-round.jpg", "variant_id": 44010000000003, "sku_suffix": "WG-100-RD", "available": true },
+    { "match": { "metal": "yellow_gold", "carat": "0.5", "cut": "round" }, "image": "https://cdn.shopify.com/s/files/1/0000/0001/files/solitaire-yg-050-round.jpg", "variant_id": 44010000000004, "sku_suffix": "YG-050-RD", "available": true },
+    { "match": { "metal": "yellow_gold", "carat": "0.5", "cut": "oval" }, "image": "https://cdn.shopify.com/s/files/1/0000/0001/files/solitaire-yg-050-oval.jpg", "variant_id": 44010000000005, "sku_suffix": "YG-050-OV", "available": true },
+    { "match": { "metal": "rose_gold", "carat": "0.5", "cut": "round" }, "image": "https://cdn.shopify.com/s/files/1/0000/0001/files/solitaire-rg-050-round.jpg", "variant_id": 44010000000006, "sku_suffix": "RG-050-RD", "available": true },
+    { "match": { "metal": "platinum", "carat": "1.0", "cut": "round" }, "image": "https://cdn.shopify.com/s/files/1/0000/0001/files/solitaire-pt-100-round.jpg", "price_override": 279000, "variant_id": 44010000000007, "sku_suffix": "PT-100-RD", "available": true },
+    { "match": { "metal": "platinum", "carat": "0.75", "cut": "oval" }, "image": "https://cdn.shopify.com/s/files/1/0000/0001/files/solitaire-pt-075-oval.jpg", "sku_suffix": "PT-075-OV", "available": false }
+  ],
+  "enquire_url": "mailto:atelier@example.com?subject=Bespoke%20enquiry",
+  "fallback": {
+    "strategy": "closest_match",
+    "priority": ["carat", "metal", "cut"],
+    "note": "Shown in a similar setting — final piece may vary slightly."
+  }
+}

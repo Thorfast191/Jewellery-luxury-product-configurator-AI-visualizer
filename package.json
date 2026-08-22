@@ -1,0 +1,14 @@
+{
+  "name": "facet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "metafields:setup": "node scripts/create-metafield-definitions.mjs",
+    "server": "node server/index.mjs",
+    "preview": "node test/serve.mjs",
+    "test:liquid": "node test/render-liquid.mjs"
+  },
+  "devDependencies": {
+    "liquidjs": "^10.29.0"
+  }
+}

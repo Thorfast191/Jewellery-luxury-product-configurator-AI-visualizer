@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "facet.tryon",
+  "title": "Facet Try-On — product.metafields.facet.tryon (type: json)",
+  "description": "Module 2 config, kept in its own metafield so it can be toggled or entirely removed per client without touching facet.configurator. The section reads this independently and simply omits the 'Try it on' button when enabled=false or the metafield is absent.",
+  "type": "object",
+  "required": ["enabled", "photo_type"],
+  "properties": {
+    "enabled": { "type": "boolean" },
+    "photo_type": {
+      "type": "string",
+      "enum": ["hand", "ear", "neck", "wrist"],
+      "description": "What the customer is asked to photograph — determines the upload prompt/guide overlay and which compositing anchor logic runs server-side."
+    },
+    "anchor_hint": {
+      "type": "string",
+      "description": "Optional free-text placement hint passed to the compositing backend (e.g. 'ring finger, palm facing camera'). Not rendered to the customer."
+    },
+    "compositing_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "App proxy path the frontend posts the photo + current configurator selection to, e.g. '/apps/facet/tryon'. Defaults to '/apps/facet/tryon' (matching shopify.app.toml's [app_proxy] prefix/subpath + server/index.mjs's POST /tryon route) if omitted — only set this explicitly if the app proxy is configured differently."
+    }
+  }
+}
